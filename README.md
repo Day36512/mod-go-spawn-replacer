@@ -24,34 +24,6 @@ That gives the replacement object native behavior: proper display, lock, loot te
 
 The tradeoff: the chance is rolled at server startup, not every single post-loot respawn. Once a spawn is replaced for that boot, it remains that replacement until the next restart and reroll.
 
-## Important zoneId note
-
-This module matches `gameobject.zoneId`, not `gameobject.map`.
-
-If your `gameobject` rows have `zoneId = 0`, enable this in `worldserver.conf`:
-
-```ini
-Calculate.Gameoject.Zone.Area.Data = 1
-```
-
-Then restart once so AzerothCore can populate gameobject zone/area data. After that, restart again and the replacer can match by zone. Yes, `Gameoject` is spelled that way in the core setting. Computers are a trial permitted by Providence.
-
-## Check which Felweed entry your DB uses
-
-Different DBs may have more than one Felweed template. For Zangarmarsh, many DBs use `183044`; general Outland Felweed is often `181270`.
-
-Run this before choosing your rule:
-
-```sql
-SELECT `id`, COUNT(*) AS `spawns`
-FROM `gameobject`
-WHERE `zoneId` = 3521
-  AND `id` IN (181270, 183044)
-GROUP BY `id`;
-```
-
-Then use whichever entry actually exists in your Zangarmarsh spawn rows.
-
 ## Install
 
 Place the module folder in:
