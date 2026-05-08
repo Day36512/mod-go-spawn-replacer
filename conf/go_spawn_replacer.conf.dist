@@ -1,0 +1,58 @@
+###################################################################################################
+# GoSpawnReplacer
+#
+# Replaces selected gameobject spawns in a specific zone with one or more replacement gameobject
+# entries at server startup before the world finishes loading. This is intended for herb/mining/
+# fishing/chest style spawns where the replacement should behave like a real native object with its
+# own template, display, lock, loot, skill requirement, despawn behavior, and respawn delay.
+#
+# This module intentionally edits the world `gameobject`.`id` field before the core loads those
+# spawns into memory. It records every changed spawn in `mod_go_spawn_replacer_backup`, restores
+# tracked replacements on the next startup, then rerolls the configured chances again.
+#
+# Rule format:
+#   GoSpawnReplacer.Rules = "zoneId:originalGameObjectEntry:replacementGameObjectEntry:chancePct"
+#
+# Multiple rules may be separated by semicolon or comma.
+#
+# Multiple replacement rules for the same zone + original GO are grouped automatically and rolled
+# against the same original spawn pool. The combined chance for one zone + original GO must not
+# exceed 100%.
+#
+# Example:
+#   3521:183044:181276:25; 3521:183044:181277:25
+#
+# Meaning:
+#   In zone 3521, each Felweed spawn GO 183044 has:
+#     25% chance to become Flame Cap GO 181276
+#     25% chance to become Terocone GO 181277
+#     50% chance to stay Felweed
+#
+# Important:
+#   This uses the `gameobject`.`zoneId` column. If your object rows have zoneId=0, enable
+#   Calculate.Gameoject.Zone.Area.Data in worldserver.conf and restart once so AzerothCore can
+#   populate gameobject zone/area data, then restart again to let this module apply replacements.
+#
+#   This is a module-only approach. The roll is made during startup, not every individual post-loot
+#   respawn. Once a node is replaced, it respawns as that replacement until the next server restart,
+#   when the module restores tracked spawns and rerolls.
+###################################################################################################
+
+GoSpawnReplacer.Enabled = 1
+
+# Restore previously tracked replacements to their original GO entries before rolling new ones.
+# Strongly recommended. Leave enabled unless you intentionally want replacements to accumulate.
+GoSpawnReplacer.RestorePreviousReplacements = 1
+
+# Log per-rule-group counts during startup.
+GoSpawnReplacer.Verbose = 1
+
+# Zangarmarsh example:
+#   Zone 3521 = Zangarmarsh
+#   Felweed GO = 183044 in Zangarmarsh on many 3.3.5/TBC DBs. Some DBs also use 181270 for Felweed.
+#   Flame Cap GO = 181276
+#   Terocone GO = 181277
+#
+# This makes each matching Zangarmarsh Felweed node roll once:
+#   25% Flame Cap, 25% Terocone, 50% unchanged Felweed.
+GoSpawnReplacer.Rules = "3521:183044:181276:25; 3521:183044:181277:25"

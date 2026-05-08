@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS `mod_go_spawn_replacer_backup` (
+  `spawn_guid` INT UNSIGNED NOT NULL,
+  `zone_id` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  `original_entry` INT UNSIGNED NOT NULL DEFAULT 0,
+  `replacement_entry` INT UNSIGNED NOT NULL DEFAULT 0,
+  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`spawn_guid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
