@@ -89,6 +89,4 @@ If a group exceeds 100%, the whole group is skipped and an error is logged. The 
 
 Do not disable `RestorePreviousReplacements` unless you intentionally want previously replaced spawns to stay changed permanently.
 
-If you already installed the earlier map-based version, this updated code automatically upgrades the backup table by adding `zone_id` if missing. It will still restore any older tracked replacements because restoration only needs spawn guid, original entry, and replacement entry.
-
 If you want a true per-respawn reroll after each individual herb is picked, that requires a small core hook before `GameObject::Create(...)` consumes the database entry. AzerothCore's normal module gameobject hook runs after the GO has already entered the world, which is too late to safely change the object's real template and loot behavior.
